@@ -313,7 +313,7 @@
     font-size: 13px;
     background: #fff;
     color: var(--text);
-    width: 70px;
+    width: 84px;
     outline: none;
   }
   .edit-unit-in:focus { border-color: var(--accent); }
@@ -411,7 +411,7 @@
     font-size: 13px;
     background: #fff;
     color: var(--text);
-    width: 54px;
+    width: 76px;
     outline: none;
   }
   .add-item-unit:focus { border-color: var(--accent); }
@@ -921,10 +921,7 @@ function makeEditRow(item, ci, ii) {
   const unitLbl = document.createElement('div');
   unitLbl.className = 'edit-label';
   unitLbl.textContent = 'Unit';
-  const unitIn = document.createElement('input');
-  unitIn.className = 'edit-unit-in';
-  unitIn.type = 'text';
-  unitIn.value = item.unit;
+  const unitIn = makeUnitSelect('edit-unit-in', item.unit);
   unitGroup.appendChild(unitLbl);
   unitGroup.appendChild(unitIn);
 
@@ -1001,10 +998,7 @@ function makeAddRow(ci) {
   amtIn.min = '0';
   amtIn.id = `add-amt-${ci}`;
 
-  const unitIn = document.createElement('input');
-  unitIn.className = 'add-item-unit';
-  unitIn.type = 'text';
-  unitIn.placeholder = 'unit';
+  const unitIn = makeUnitSelect('add-item-unit', 'nos');
   unitIn.id = `add-unit-${ci}`;
 
   const btn = document.createElement('button');
@@ -1023,6 +1017,29 @@ function makeAddRow(ci) {
   return row;
 }
 
+// ── UNIT DROPDOWN ────────────────────────────────────────────────────────────
+const UNIT_OPTIONS = [
+  ['kg','Kg'], ['gms','Gram'], ['ml','ml'], ['ltrs','Ltrs'], ['nos','Nos'],
+  ['packs','Packs'], ['bottle','Bottle'], ['bunch','Bunch'], ['dozen','Dozen'],
+  ['loaf','Loaf'], ['tube','Tube'], ['tin','Tin'], ['crtn','Carton']
+];
+function makeUnitSelect(className, current) {
+  const sel = document.createElement('select');
+  sel.className = className;
+  const known = UNIT_OPTIONS.map(o => o[0]);
+  const opts = UNIT_OPTIONS.slice();
+  // keep any older/custom unit already saved on an item so nothing is lost
+  if (current && known.indexOf(current) === -1) opts.unshift([current, current]);
+  opts.forEach(o => {
+    const op = document.createElement('option');
+    op.value = o[0];
+    op.textContent = o[1];
+    sel.appendChild(op);
+  });
+  if (current) sel.value = current;
+  return sel;
+}
+
 // ── ACTIONS ──────────────────────────────────────────────────────────────────
 function addItem(ci) {
   const nameEl = document.getElementById(`add-name-${ci}`);
@@ -1031,7 +1048,7 @@ function addItem(ci) {
   const name = nameEl.value.trim();
   if (!name) { nameEl.focus(); return; }
   const amount = parseFloat(amtEl.value) || 1;
-  const unit   = unitEl.value.trim() || 'pc';
+  const unit   = unitEl.value.trim() || 'nos';
   state[ci].items.push({ name, amount, unit, step: amount, checked: false, isCustom: true });
   saveState(); render();
   setTimeout(() => { const el = document.getElementById(`add-name-${ci}`); if (el) el.focus(); }, 40);
