@@ -669,7 +669,7 @@ const DEFAULT_CATEGORIES = [
     { name:'Long beans',                amount:250, unit:'gms',     step:50,  isNew:true },
     { name:'Cabbage',                   amount:500, unit:'gms',     step:100, isNew:true },
     { name:'Drumstick (murungakkai)',    amount:4,   unit:'pcs',     step:1,   isNew:true },
-    { name:'Kovakai (gentlemens toe)', amount:250, unit:'gms',     step:50 },
+    { name:'Ivy gourd', amount:250, unit:'gms',     step:50 },
   ]},
   { id:'fruits', icon:'🍎', name:'Fruits', items:[
     { name:'Bananas',                   amount:1,   unit:'dozen',   step:1 },
@@ -720,6 +720,9 @@ function saveSeen(list) {
 function mergeNewMasterItems(saved) {
   // First run of this feature: every master item except those flagged NEW counts as
   // already seen, so items this family deleted earlier are not brought back.
+  // Renamed master items: convert a device's saved item, keeping its quantity and edits.
+  var RENAMES = { 'Kovakai (gentlemens toe)': 'Ivy gourd' };
+  saved.forEach(function(cat) { cat.items.forEach(function(it) { if (RENAMES[it.name]) it.name = RENAMES[it.name]; }); });
   var seen = loadSeen() || masterNames(true);
   var have = {};
   saved.forEach(function(cat) { cat.items.forEach(function(it) { have[it.name.toLowerCase()] = true; }); });
