@@ -213,6 +213,20 @@
     min-width: 22px;
   }
 
+  .qty-unit-sel {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 2px;
+    width: 66px;
+    outline: none;
+  }
+  .qty-unit-sel:focus { border-color: var(--accent); }
+
   /* ── EDIT / DELETE ICON BUTTONS ── */
   .item-actions {
     display: flex;
@@ -812,9 +826,13 @@ function makeItemRow(item, ci, ii) {
     saveState(); render();
   });
 
-  const unitEl = document.createElement('span');
-  unitEl.className = 'qty-unit';
-  unitEl.textContent = item.unit;
+  const unitEl = makeUnitSelect('qty-unit-sel', item.unit);
+  unitEl.addEventListener('click', function(e) { e.stopPropagation(); });
+  unitEl.addEventListener('change', function(e) {
+    e.stopPropagation();
+    item.unit = e.target.value;
+    saveState(); render();
+  });
 
   const btnPlus = document.createElement('button');
   btnPlus.className = 'qty-btn';
