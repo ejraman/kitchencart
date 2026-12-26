@@ -701,9 +701,51 @@ function freshState() {
     });
   });
 }
+// New master items reach devices that already have saved data:
+// items added to the master list later are merged in once; anything the family
+// deleted stays deleted, and their quantities/edits are never touched.
+function masterNames(onlyKnown) {
+  var names = [];
+  DEFAULT_CATEGORIES.forEach(function(cat) {
+    cat.items.forEach(function(it) { if (!(onlyKnown && it.isNew)) names.push(it.name); });
+  });
+  return names;
+}
+function loadSeen() {
+  try { var r = localStorage.getItem(STORAGE_KEY + '_seen'); if (r) return JSON.parse(r); } catch(e) {}
+  return null;
+}
+function saveSeen(list) {
+  try { localStorage.setItem(STORAGE_KEY + '_seen', JSON.stringify(list)); } catch(e) {}
+}
+function mergeNewMasterItems(saved) {
+  // First run of this feature: every master item except those flagged NEW counts as
+  // already seen, so items this family deleted earlier are not brought back.
+  var seen = loadSeen() || masterNames(true);
+  var have = {};
+  saved.forEach(function(cat) { cat.items.forEach(function(it) { have[it.name.toLowerCase()] = true; }); });
+  DEFAULT_CATEGORIES.forEach(function(mc) {
+    var target = null;
+    saved.forEach(function(c) { if (c.name === mc.name) target = c; });
+    mc.items.forEach(function(it) {
+      if (seen.indexOf(it.name) !== -1 || have[it.name.toLowerCase()]) return;
+      if (!target) {
+        target = Object.assign({}, mc, { collapsed: false, items: [] });
+        saved.push(target);
+      }
+      target.items.push(Object.assign({}, it, { checked: false, isCustom: false }));
+      have[it.name.toLowerCase()] = true;
+    });
+  });
+  saveSeen(masterNames(false));
+  return saved;
+}
 function loadState() {
-  try { var s = localStorage.getItem(STORAGE_KEY); if (s) return JSON.parse(s); } catch(e) {}
-  return freshState();
+  var saved = null;
+  try { var s = localStorage.getItem(STORAGE_KEY); if (s) saved = JSON.parse(s); } catch(e) {}
+  if (!saved) { saveSeen(masterNames(false)); return freshState(); }
+  try { saved = mergeNewMasterItems(saved); localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch(e) {}
+  return saved;
 }
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
