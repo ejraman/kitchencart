@@ -580,8 +580,6 @@ const DEFAULT_CATEGORIES = [
     { name:'Paneer',                    amount:200, unit:'gms',     step:100 },
     { name:'Eggs',                      amount:12,  unit:'pcs',     step:6 },
     { name:'Cheese slices',             amount:1,   unit:'pack',    step:1 },
-    { name:'Anchor cheddar cheese',     amount:1,   unit:'pack',    step:1 },
-    { name:'Amul cheese slice 750gm',   amount:1,   unit:'pack',    step:1 },
     { name:'Perfect mozzarella cheese', amount:250, unit:'gms',     step:1 },
   ]},
   { id:'beverages', icon:'☕', name:'Beverages', items:[
@@ -668,7 +666,7 @@ const DEFAULT_CATEGORIES = [
     { name:'Long beans',                amount:250, unit:'gms',     step:50,  isNew:true },
     { name:'Cabbage',                   amount:500, unit:'gms',     step:100, isNew:true },
     { name:'Drumstick (murungakkai)',    amount:4,   unit:'pcs',     step:1,   isNew:true },
-    { name:'Ivy gourd', amount:250, unit:'gms',     step:50 },
+    { name:'Kivai Kai (Ivy Gourd)', amount:250, unit:'gms',     step:50 },
   ]},
 
   { id:'fruits', icon:'🍎', name:'Fruits', items:[
@@ -721,8 +719,12 @@ function mergeNewMasterItems(saved) {
   // First run of this feature: every master item except those flagged NEW counts as
   // already seen, so items this family deleted earlier are not brought back.
   // Renamed master items: convert a device's saved item, keeping its quantity and edits.
-  var RENAMES = { 'Kovakai (gentlemens toe)': 'Ivy gourd' };
-  saved.forEach(function(cat) { cat.items.forEach(function(it) { if (RENAMES[it.name]) it.name = RENAMES[it.name]; }); });
+  var RENAMES = { 'Kovakai (gentlemens toe)': 'Kivai Kai (Ivy Gourd)', 'Ivy gourd': 'Kivai Kai (Ivy Gourd)' };
+  var REMOVED = ['Anchor cheddar cheese', 'Amul cheese slice 750gm'];
+  saved.forEach(function(cat) {
+    cat.items = cat.items.filter(function(it) { return it.isCustom || REMOVED.indexOf(it.name) === -1; });
+    cat.items.forEach(function(it) { if (RENAMES[it.name]) it.name = RENAMES[it.name]; });
+  });
   var seen = loadSeen() || masterNames(true);
   var have = {};
   saved.forEach(function(cat) { cat.items.forEach(function(it) { have[it.name.toLowerCase()] = true; }); });
