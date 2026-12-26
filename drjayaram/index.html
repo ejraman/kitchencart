@@ -666,7 +666,7 @@ const DEFAULT_CATEGORIES = [
     { name:'Long beans',                amount:250, unit:'gms',     step:50,  isNew:true },
     { name:'Cabbage',                   amount:500, unit:'gms',     step:100, isNew:true },
     { name:'Drumstick (murungakkai)',    amount:4,   unit:'pcs',     step:1,   isNew:true },
-    { name:'Kivai Kai (Ivy Gourd)', amount:250, unit:'gms',     step:50 },
+    { name:'Kovai Kai (Ivy Gourd)', amount:250, unit:'gms',     step:50 },
   ]},
 
   { id:'fruits', icon:'🍎', name:'Fruits', items:[
@@ -719,7 +719,8 @@ function mergeNewMasterItems(saved) {
   // First run of this feature: every master item except those flagged NEW counts as
   // already seen, so items this family deleted earlier are not brought back.
   // Renamed master items: convert a device's saved item, keeping its quantity and edits.
-  var RENAMES = { 'Kovakai (gentlemens toe)': 'Kivai Kai (Ivy Gourd)', 'Ivy gourd': 'Kivai Kai (Ivy Gourd)' };
+  var RENAMES = { 'Kovakai (gentlemens toe)': 'Kovai Kai (Ivy Gourd)', 'Ivy gourd': 'Kovai Kai (Ivy Gourd)',
+                  'Kivai Kai (Ivy Gourd)': 'Kovai Kai (Ivy Gourd)' };
   var REMOVED = ['Anchor cheddar cheese', 'Amul cheese slice 750gm'];
   saved.forEach(function(cat) {
     cat.items = cat.items.filter(function(it) { return it.isCustom || REMOVED.indexOf(it.name) === -1; });
